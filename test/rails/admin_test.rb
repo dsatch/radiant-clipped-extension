@@ -4,7 +4,11 @@ class AdminTest < ActionDispatch::IntegrationTest
   include AssetFixtures
 
   # Errors raise in the tests, rather than giving an error page.
-  setup { Rails.application.env_config["action_dispatch.show_exceptions"] = :none }
+  setup do
+    @show_exceptions = Rails.application.env_config["action_dispatch.show_exceptions"]
+    Rails.application.env_config["action_dispatch.show_exceptions"] = :none
+  end
+  teardown { Rails.application.env_config["action_dispatch.show_exceptions"] = @show_exceptions }
 
   AJAX = { "X-Requested-With" => "XMLHttpRequest" }.freeze
 
