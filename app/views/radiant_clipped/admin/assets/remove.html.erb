@@ -1,0 +1,12 @@
+<% include_stylesheet "radiant_clipped/admin" %>
+<h1><%= t("clipped_extension.remove_asset") %></h1>
+<p><%= t("clipped_extension.confirm_remove_asset").html_safe %></p>
+<p class="removing"><%= image_tag @asset.thumbnail("icon"), alt: "" %> <%= @asset.title %> <span class="desc"><%= @asset.asset_file_name %></span></p>
+<%= render "radiant_clipped/admin/assets/used_on", asset: @asset %>
+<%= form_with url: admin_asset_path(@asset), method: :delete, id: "remove_asset" do %>
+  <div class="buttons">
+    <%= submit_tag t("clipped_extension.delete_asset"), class: "button" %>
+    <%= t("or") %>
+    <%= link_to t("cancel"), admin_assets_path %>
+  </div>
+<% end %>

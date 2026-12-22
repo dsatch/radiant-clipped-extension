@@ -1,0 +1,40 @@
+/* The Assets tab, and assets on the page form. */
+.asset_grid { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.asset_grid li.asset { width: 128px; padding: 8px; background: #fff; border: 1px solid #d5dbe0; border-radius: 4px; text-align: center; font-size: 12px; }
+.asset_grid li.asset[hidden] { display: none; }
+.asset_grid .thumbnail { display: block; height: 100px; }
+.asset_grid .thumbnail img { max-width: 100px; max-height: 100px; }
+.asset_grid .title { display: block; margin: 5px 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #333; }
+.asset_grid .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.asset_action { display: inline-block; padding: 2px 8px; border: 1px solid #aab3ba; border-radius: 3px; background: #f3f5f7; color: #333; font: inherit; font-size: 11px; text-decoration: none; cursor: pointer; }
+.asset_action:hover, .asset_action:focus-visible { background: #dfe6ec; }
+.asset_action:disabled { opacity: 0.5; cursor: default; }
+.assets p.none { padding: 40px; text-align: center; color: #666; }
+
+.asset_search { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
+.asset_filters { display: flex; flex-wrap: wrap; gap: 4px; }
+#content .asset_filters label, div.popup .asset_filters label { display: inline-block; font-size: 12px; font-weight: normal; cursor: pointer; }
+.asset_filters input { position: absolute; opacity: 0; }
+.asset_filters span { display: inline-block; padding: 3px 9px; border-radius: 100px; color: #444; background: #e8ecef; }
+.asset_filters input:checked + span { background: #555; color: #fff; }
+.asset_filters input:focus-visible + span { outline: 2px solid #2a6fc9; }
+.asset_search input.search { width: 180px; padding: 3px 10px; border: 1px solid #aaa; border-radius: 100px; }
+
+#attachment_list { margin: 0 0 1em; padding: 10px; background: #e6eaed; border-radius: 0 0 4px 4px; }
+#attachment_list .asset_grid:has(li:not([hidden])) { margin-bottom: 10px; }
+#attachment_list li.asset { cursor: move; }
+#attachment_list li.unsaved { border-style: dashed; }
+#attachment_list p.note { margin: 0; font-size: 12px; }
+#attachment_list .message { margin-left: 8px; color: #666; }
+#attachment_list .message.important { color: #a03000; }
+
+div.asset_popup { width: 640px; box-sizing: border-box; }
+div.asset_popup .viewport { height: 340px; padding: 10px; }
+div.asset_popup .pagination { clear: both; padding: 12px 0 0; font-size: 12px; }
+div.asset_popup .pagination > * { padding: 2px 5px; }
+div.asset_popup .upload_error { color: #b00020; }
+
+p.asset img.preview { max-width: 100%; border: 5px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+.used_on { margin: 1.5em 0; }
+.used_on ul { margin: 0.5em 0 0 1.5em; }
+#new_asset input.textbox, #edit_asset input.textbox { width: 100%; box-sizing: border-box; }

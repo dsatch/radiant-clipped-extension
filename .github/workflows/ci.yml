@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ rails8 ]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: [ "3.3", "3.4", "4.0" ]
+    steps:
+      - uses: actions/checkout@v7
+      # libvips makes the thumbnails, and poppler the pictures of PDFs.
+      - name: Install libvips and poppler
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libvips-dev poppler-utils
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - name: Run tests
+        run: bundle exec rake

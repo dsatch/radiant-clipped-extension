@@ -1,0 +1,10 @@
+<%# Search and filters. The list follows as you type; without JavaScript, press Enter. %>
+<%= form_tag admin_assets_path, method: :get, class: "asset_search", data: { asset_list_target: "form", action: "input->asset-list#search submit->asset-list#submit" } do %>
+  <span class="asset_filters">
+    <% ::RadiantClipped::AssetType.all.each do |type| %>
+      <% next if type.name == :other %>
+      <label><%= check_box_tag "filter[]", type.name, @types.to_a.include?(type.name.to_s), id: nil %><span><%= t("asset_types.#{type.plural}") %></span></label>
+    <% end %>
+  </span>
+  <%= search_field_tag :search, params[:search], id: nil, class: "search", placeholder: t("clipped_extension.search"), "aria-label": t("clipped_extension.search_assets") %>
+<% end %>

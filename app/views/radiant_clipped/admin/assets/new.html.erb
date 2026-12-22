@@ -1,0 +1,16 @@
+<% include_stylesheet "radiant_clipped/admin" %>
+<h1><%= t("clipped_extension.new_asset") %></h1>
+<%= form_for @asset, as: :asset, url: admin_assets_path, html: { multipart: true, id: "new_asset" } do |f| %>
+  <%= render "radiant_clipped/admin/assets/form", f: %>
+  <p>
+    <%= label_tag "asset_files", t("clipped_extension.choose_file") %>
+    <%= file_field_tag "asset[files][]", id: "asset_files", multiple: true, required: true %>
+    <span class="desc"><%= t("clipped_extension.max_size", count: RadiantClipped::Settings.max_megabytes) %></span>
+  </p>
+  <div class="buttons">
+    <%= save_model_button(@asset, label: t("buttons.create", name: t("clipped_extension.asset"))) %>
+    <%= save_model_and_continue_editing_button(@asset) %>
+    <%= t("or") %>
+    <%= link_to t("cancel"), admin_assets_path %>
+  </div>
+<% end %>

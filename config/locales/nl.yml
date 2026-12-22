@@ -17,18 +17,19 @@ nl:
   activerecord:
     errors:
       models:
-        asset:
+        radiant_clipped/asset:
           attributes:
-            asset:
+            upload:
               blank: 'Er werd geen bestand geselecteerd om te uploaden!'
 
   clipped_extension:
+    confirm_refresh_assets: "Alle miniaturen opnieuw maken? Ze worden nu verwijderd en opnieuw gemaakt wanneer ze weer bekeken worden. Pagina’s met veel afbeeldingen laden de eerste keer dus langzamer."
     actions: Acties
     all: 'Alle'
     alt_text_or_title: 'Alt-Tekst of Titel <span class="hint">(optioneel)</span>'
     asset: 'Bestand'
     asset_edit_title: 'Bestand aanpassen'
-    asset_errors: 'Sorry. {{errors}}'
+    asset_errors: 'Sorry. %{errors}'
     asset_page_attachment_note: 'Gekoppelde bestanden. Deze kunnen ingevoegd worden d.m.v. "drag & drop" of met de <code>&lt;r:assets:each /&gt;</code> tag.'
     asset_note: 'Gekoppelde bestanden. '
     assets: 'Bestanden'
@@ -54,7 +55,7 @@ nl:
     delete_asset: 'Bestand Verwijderen'
     detach: 'Ontkoppelen'
     edit: 'Aanpassen'
-    edit_asset: '{{asset}} aanpassen'
+    edit_asset: '%{asset} aanpassen'
     filename: 'Bestandsnaam'
     find_assets: 'Bestanden zoeken'
     images: 'Afbeeldingen'

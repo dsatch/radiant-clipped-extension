@@ -1,0 +1,21 @@
+<%# An asset on the page form, attached or about to be. %>
+<% asset = attachment.asset %>
+<% field = "page[page_attachments_attributes][#{asset.uuid}]" %>
+<li class="asset<%= " unsaved" if attachment.new_record? %>" draggable="true" data-attachment="<%= asset.id %>">
+  <%= hidden_field_tag "#{field}[asset_id]", asset.id, id: nil %>
+  <% unless attachment.new_record? %>
+    <%= hidden_field_tag "#{field}[id]", attachment.id, id: nil %>
+    <%= hidden_field_tag "#{field}[_destroy]", "", id: nil, data: { asset_field: "destroy" } %>
+  <% end %>
+  <%= hidden_field_tag "#{field}[position]", attachment.position, id: nil, data: { asset_field: "position" } %>
+  <span class="thumbnail"><%= asset_thumbnail(asset) %></span>
+  <span class="title" title="<%= asset.title %>"><%= asset.title %></span>
+  <span class="actions">
+    <%= asset_insert_button(asset) %>
+    <%= button_tag t("clipped_extension.detach"), type: "button", class: "asset_action", data: { asset_action: "detach" } %>
+    <%= button_tag "◀", type: "button", class: "asset_action", title: t("clipped_extension.move_earlier"),
+                        "aria-label": t("clipped_extension.move_earlier"), data: { asset_action: "earlier" } %>
+    <%= button_tag "▶", type: "button", class: "asset_action", title: t("clipped_extension.move_later"),
+                        "aria-label": t("clipped_extension.move_later"), data: { asset_action: "later" } %>
+  </span>
+</li>

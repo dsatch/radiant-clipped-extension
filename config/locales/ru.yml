@@ -17,9 +17,9 @@ ru:
   activerecord:
     errors:
       models:
-        asset:
+        radiant_clipped/asset:
           attributes:
-            asset:
+            upload:
               blank: 'Вы должны выбрать файл для загрузки!'
 
   clipped_extension:
@@ -29,7 +29,7 @@ ru:
     alt_text_or_title: 'Alt-Text или Title <span class="hint">(optional)</span>'
     asset: 'Файл'
     asset_edit_title: 'Редактировать Файл'
-    asset_errors: 'Извините. {{errors}}'
+    asset_errors: 'Извините. %{errors}'
     asset_page_attachment_note: 'Прикрепленные файлы. Могут быть вставлены простым перетаскиванием (drag and drop) или показаны с помощью <code>&lt;r:assets:each /&gt;</code> тега.'
     asset_note: 'Прикрепленные файлы. '
     assets: 'Файлы'
@@ -50,13 +50,13 @@ ru:
     choose_file: 'Выбрать Файл'
     documents: 'Документы'
     caption: 'Заголовок'
-    confirm_refresh_assets: 'Вы уверены, что хотите перегенерировать превью (thumbnail) каждого файла? Это может занять длительное время и задействовать ресурсы сервера: <strong class="warning">производительность вашего сайта вероятно пострадает</strong> и ваш браузер может длительное время не отвечать до того, как операция завершится. Эта операция рекомендуется только если ваша коллекция файлов мала!'
+    confirm_refresh_assets: "Создать все миниатюры заново? Они будут удалены сейчас и созданы снова при следующем просмотре, поэтому страницы с большим числом изображений в первый раз откроются медленнее."
     confirm_remove_asset: 'Вы уверены, что хотите <strong class="warning">навсегда удалить</strong> этот файл?'
     confirm_remove_from_page: 'Вы уверены, что хотите удалить эти файлы со страницы?'
     delete_asset: 'Удалить Файл'
     detach: 'Отцепить'
     edit: 'Редактировать'
-    edit_asset: 'Редактировать {{asset}}'
+    edit_asset: 'Редактировать %{asset}'
     filename: 'Имя файла'
     find_assets: 'Найти Файлы'
     images: 'Изображения'
@@ -77,7 +77,6 @@ ru:
     remove_from_page: 'Удалить со страницы'
     reorder: 'Упорядочить'
     remove: 'Удалить'
-    refresh_assets_rake_task: 'Для лучшего результата пожалуйста войдите на ваш сервер и запустите <code>rake paperclip:refresh class=Asset</code>.'
     replace_file: 'Заменить Файл'
     save_and_upload: 'Сохранить и Загрузить'
     search_assets: 'Найти файлы'

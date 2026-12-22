@@ -1,0 +1,9 @@
+<h1><%= t("clipped_extension.refresh_assets") %></h1>
+<p><%= t("clipped_extension.confirm_refresh_assets") %></p>
+<%= form_with url: regenerate_admin_assets_path, id: "regenerate_assets" do %>
+  <div class="buttons">
+    <%= submit_tag t("clipped_extension.refresh_assets"), class: "button" %>
+    <%= t("or") %>
+    <%= link_to t("cancel"), admin_assets_path %>
+  </div>
+<% end %>

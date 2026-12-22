@@ -1,0 +1,19 @@
+<% include_stylesheet "radiant_clipped/admin" %>
+<% @page_title = t("clipped_extension.assets") + " - " + default_page_title %>
+<div data-controller="asset-list">
+  <%= render_region :top %>
+  <%= render "radiant_clipped/admin/assets/search" %>
+  <div class="assets" id="assets_table" data-asset-list-target="list">
+    <%= render "radiant_clipped/admin/assets/list", assets: @assets, picking: false %>
+  </div>
+</div>
+<%= render_region :bottom %>
+<div id="actions">
+  <%= pagination_for @assets, depaginate: false %>
+  <ul>
+    <li><%= link_to image("upload", alt: "") + " " + t("clipped_extension.upload_asset"), new_admin_asset_path, class: "action_button" %></li>
+    <% if current_user.admin? %>
+      <li><%= link_to t("clipped_extension.regenerate_thumbnails"), refresh_admin_assets_path, class: "action_button" %></li>
+    <% end %>
+  </ul>
+</div>

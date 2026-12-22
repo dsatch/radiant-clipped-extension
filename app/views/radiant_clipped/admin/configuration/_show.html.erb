@@ -1,0 +1,4 @@
+<h4><%= t("clipped_extension.assets") %></h4>
+<% RadiantClipped::Settings::SHOWN.each do |key| %>
+  <p class="ruled"><%= show_config key %></p>
+<% end %>

@@ -1,0 +1,26 @@
+<%# The assets, on the Assets tab or, picking, in the page form's popup. %>
+<% if assets.empty? %>
+  <p class="none"><%= t("clipped_extension.no_assets_found") %></p>
+<% else %>
+  <ul class="asset_grid">
+    <% assets.each do |asset| %>
+      <li class="asset" id="asset_<%= asset.id %>">
+        <span class="thumbnail">
+          <% if picking %><%= asset_thumbnail(asset) %><% else %><%= link_to asset_thumbnail(asset), edit_admin_asset_path(asset), "aria-label": asset.title %><% end %>
+        </span>
+        <span class="title" title="<%= asset.title %>"><%= asset.title %></span>
+        <span class="actions">
+          <% if picking %>
+            <%= asset_insert_button(asset) %>
+            <%= button_tag t("clipped_extension.attach"), type: "button", class: "asset_action",
+                           data: { asset_action: "attach", url: new_admin_page_attachment_path(asset_id: asset.id) } %>
+          <% else %>
+            <%= link_to t("clipped_extension.edit"), edit_admin_asset_path(asset), class: "asset_action" %>
+            <%= link_to t("clipped_extension.remove"), remove_admin_asset_path(asset), class: "asset_action" %>
+          <% end %>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+<%= will_paginate(assets, will_paginate_options.merge(params: { controller: "/radiant_clipped/admin/assets", action: "index", picking: nil })) if picking %>

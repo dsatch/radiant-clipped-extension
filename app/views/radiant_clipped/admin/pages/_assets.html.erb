@@ -1,0 +1,14 @@
+<%# The page's assets, below its parts. They're saved with the page. %>
+<% include_stylesheet "radiant_clipped/admin" %>
+<div class="assets" id="attachment_list" data-controller="page-assets"
+     data-page-assets-changed-value="<%= t("clipped_extension.save_to_commit") %>"
+     data-page-assets-failed-value="<%= t("clipped_extension.upload_failed") %>">
+  <ul class="asset_grid" id="attachment_fields" data-page-assets-target="list">
+    <%= render partial: "radiant_clipped/admin/page_attachments/attachment", collection: @page.page_attachments.includes(asset: { file_attachment: :blob }) %>
+  </ul>
+  <p class="note">
+    <%= button_tag t("clipped_extension.attach_assets"), type: "button", class: "asset_action", data: { action: "page-assets#open", popup: "attach_asset" } %>
+    <%= button_tag t("clipped_extension.upload_asset"), type: "button", class: "asset_action", data: { action: "page-assets#open", popup: "upload_asset" } %>
+    <span class="message" role="status" data-page-assets-target="message"><%= t("clipped_extension.no_attached_assets") if @page.page_attachments.empty? %></span>
+  </p>
+</div>

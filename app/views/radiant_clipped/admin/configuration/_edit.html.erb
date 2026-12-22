@@ -1,0 +1,6 @@
+<fieldset id="asset_settings">
+  <legend><%= t("clipped_extension.assets") %></legend>
+  <% RadiantClipped::Settings::SHOWN.each do |key| %>
+    <p><%= edit_config key %></p>
+  <% end %>
+</fieldset>

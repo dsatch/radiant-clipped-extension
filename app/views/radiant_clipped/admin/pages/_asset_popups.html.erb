@@ -1,0 +1,31 @@
+<div id="attach_asset" class="popup asset_popup" style="display: none" data-controller="asset-list" data-asset-list-picking-value="true"
+     role="dialog" aria-labelledby="attach_asset_title">
+  <div class="popup_title" id="attach_asset_title"><%= t("clipped_extension.find_assets") %></div>
+  <%= render "radiant_clipped/admin/assets/search" %>
+  <div class="assets viewport" data-asset-list-target="list" data-url="<%= admin_assets_path %>"></div>
+  <div class="buttons">
+    <button type="button" data-asset-popup="upload_asset"><%= t("clipped_extension.upload_asset") %></button>
+    <button type="button" data-asset-popup="close"><%= t("close", default: "Close") %></button>
+  </div>
+</div>
+<div id="upload_asset" class="popup asset_popup" style="display: none" role="dialog" aria-labelledby="upload_asset_title">
+  <div class="popup_title" id="upload_asset_title"><%= t("clipped_extension.upload_asset") %></div>
+  <%= form_tag admin_assets_path, multipart: true, id: "upload_asset_form", class: "upload_asset" do %>
+    <%= hidden_field_tag "for_attachment", 1, id: nil %>
+    <p>
+      <%= label_tag "upload_asset_files", t("clipped_extension.choose_file") %>
+      <%= file_field_tag "asset[files][]", id: "upload_asset_files", multiple: true, required: true %>
+      <span class="desc"><%= t("clipped_extension.max_size", count: RadiantClipped::Settings.max_megabytes) %></span>
+    </p>
+    <p>
+      <%= label_tag "upload_asset_name", t("clipped_extension.alt_text_or_title").html_safe %>
+      <%= text_field_tag "asset[title]", nil, id: "upload_asset_name", class: "textbox", maxlength: 255 %>
+    </p>
+    <p class="upload_error" role="alert"></p>
+    <div class="buttons">
+      <button type="button" data-asset-popup="attach_asset"><%= t("clipped_extension.attach_existing") %></button>
+      <button type="button" data-asset-popup="close"><%= t("cancel") %></button>
+      <button type="submit" class="default"><%= t("clipped_extension.upload") %></button>
+    </div>
+  <% end %>
+</div>

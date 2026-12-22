@@ -1,11 +1,4 @@
+/.bundle/
+/vendor/bundle/
+/pkg/
 .DS_Store
-
-# ignore log files
-log/*.log
-tmp/**/*
-
-db/schema.rb
-
-*.swp
-pkg/*
-*.gem

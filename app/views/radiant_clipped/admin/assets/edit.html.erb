@@ -1,0 +1,23 @@
+<% include_stylesheet "radiant_clipped/admin" %>
+<h1><%= t("clipped_extension.asset_edit_title") %></h1>
+<%= form_for @asset, as: :asset, url: admin_asset_path(@asset), html: { method: :put, multipart: true, id: "edit_asset" } do |f| %>
+  <%= render "radiant_clipped/admin/assets/form", f: %>
+  <p><%= t("clipped_extension.filename") %>: <%= link_to @asset.asset_file_name, @asset.thumbnail %> <span class="desc"><%= number_to_human_size(@asset.asset_file_size) %></span></p>
+  <p class="asset"><%= image_tag @asset.thumbnail(RadiantClipped::Settings["assets.display_size"].presence || "normal"), alt: @asset.title, class: "preview" %></p>
+  <%= updated_stamp @asset %>
+  <p>
+    <%= f.label :upload, t("clipped_extension.replace_file") %>
+    <%= f.file_field :upload %>
+    <span class="desc"><%= t("clipped_extension.max_size", count: RadiantClipped::Settings.max_megabytes) %></span>
+  </p>
+  <div class="buttons">
+    <%= save_model_button(@asset) %>
+    <%= save_model_and_continue_editing_button(@asset) %>
+    <%= t("or") %>
+    <%= link_to t("cancel"), admin_assets_path %>
+  </div>
+<% end %>
+<%= render "radiant_clipped/admin/assets/used_on", asset: @asset %>
+<% if @asset.styles.any? && (current_user.admin? || current_user.designer?) %>
+  <%= button_to t("clipped_extension.regenerate_thumbnails"), refresh_admin_asset_path(@asset), method: :put, class: "button" %>
+<% end %>

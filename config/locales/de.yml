@@ -16,9 +16,9 @@ de:
   activerecord:
     errors:
       models:
-        asset:
+        radiant_clipped/asset:
           attributes:
-            asset:
+            upload:
               blank: 'Sie müssen eine Datei zum hochladen auswählen!'
 
   clipped_extension:
@@ -28,7 +28,7 @@ de:
     alt_text_or_title: 'Bildbeschreibung oder Titel <span class="hint">(optional)</span>'
     asset: 'Asset'
     asset_edit_title: Asset bearbeiten
-    asset_errors: 'Ein Fehler ist aufgetreten. {{errors}}'
+    asset_errors: 'Ein Fehler ist aufgetreten. %{errors}'
     asset_page_attachment_note: 'Angehangene Assets. Diese können per drag&drop eingefügt oder mit dem <code>&lt;r:assets:each /&gt;</code> tag angezeigt werden.'
     asset_note: 'Angehangene assets. '
     assets: 'Assets'
@@ -49,13 +49,13 @@ de:
     choose_file: Datei auswählen
     documents: 'Dokumente'
     caption: Untertitel
-    confirm_refresh_assets: 'Sind sie sicher, alle Voransichten aktualisieren zu wollen? Dies wird voraussichtlich eine lange Zeit und erhebliche Serverressourcen in Anspruch nehmen. <strong class="warning">Die Leistung der Webseite wird währenddessen beeinflusst sein</strong> und ihr Browser könnte die Verbindung schließen, bevor der Vorgang abgeschlossen ist. Wir empfehlen dies nur, wenn der Umfang der Asset-Bibliothek klein ist.'
+    confirm_refresh_assets: "Alle Vorschaubilder neu erzeugen? Sie werden jetzt gelöscht und beim nächsten Aufruf neu erstellt. Seiten mit vielen Bildern laden daher beim ersten Mal langsamer."
     confirm_remove_asset: 'Sind sie sicher, dieses Asset <strong class="warning">dauerhaft entfernen</strong> zu wollen?'
     confirm_remove_from_page: 'Sind sie sicher, dieses Assets von der Seite entfernen zu wollen?'
     delete_asset: 'Asset löschen'
     detach: 'Verknüpfung lösen'
     edit: Bearbeiten
-    edit_asset: 'Bearbeite {{asset}}'
+    edit_asset: 'Bearbeite %{asset}'
     filename: Dateiname
     find_assets: Assets finden
     images: 'Bilder'
@@ -76,7 +76,6 @@ de:
     remove_from_page: 'Von der Seite entfernen'
     reorder: 'Anordnen'
     remove: Löschen
-    refresh_assets_rake_task: 'Es ist empfehlenswert, sich auf dem Server anzumelden und das Kommando <code>rake paperclip:refresh class=Asset</code> auszuführen.'
     replace_file: Datei ersetzen
     save_and_upload: 'Speichern und hochladen'
     search_assets: 'Assets suchen'
