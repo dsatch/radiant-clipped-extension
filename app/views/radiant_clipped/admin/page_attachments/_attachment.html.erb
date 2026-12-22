@@ -18,4 +18,5 @@
     <%= button_tag "▶", type: "button", class: "asset_action", title: t("clipped_extension.move_later"),
                         "aria-label": t("clipped_extension.move_later"), data: { asset_action: "later" } %>
   </span>
+  <%= attachment_fields(attachment) %>
 </li>

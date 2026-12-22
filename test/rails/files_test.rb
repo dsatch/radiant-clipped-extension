@@ -77,4 +77,14 @@ class FilesTest < ActionDispatch::IntegrationTest
     get "/system/assets/#{broken.id}/normal/broken_normal.jpg"
     assert_response :not_found
   end
+
+  test "a file an extension has limited isn't served here" do
+    photo = asset
+    RadiantClipped::Asset.define_method(:public_file?) { false }
+    get photo.thumbnail
+    assert_response :forbidden
+    assert_empty response.body
+  ensure
+    RadiantClipped::Asset.define_method(:public_file?) { true }
+  end
 end

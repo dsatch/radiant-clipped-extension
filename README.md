@@ -11,7 +11,7 @@ This is the `rails8` branch, for Radiant on Rails 8. The gem is `radiant_clipped
 - **Radius tags**: `r:assets:each`, `r:asset:image`, `r:asset:link`, `r:asset:url` and the rest are listed under Available Tags on the page form.
 - **Used on these pages** is listed when you edit or remove an asset: the pages it's attached to, and those with its tag or address in their text. It doesn't look in snippets, layouts or messages.
 
-Anyone who can log in to Radiant can add, replace and remove any asset, as before. With [page permissions](https://github.com/dsatch/radiant-page_reader_group_permissions-extension) installed, users limited to their group's pages can't open the Assets tab, but can still use assets on those pages. Anyone with a file's address can open it, even if the page it's on is restricted, as before.
+Anyone who can log in to Radiant can add, replace and remove any asset, as before. With [page permissions](https://github.com/dsatch/radiant-page_reader_group_permissions-extension) installed, users limited to their group's pages can't open the Assets tab, but can still use assets on those pages. Anyone with a file's address can open it, even if the page it's on is restricted, as before; the [downloads extension](https://github.com/dsatch/radiant-downloads-extension) can limit files to groups.
 
 ## Installing
 

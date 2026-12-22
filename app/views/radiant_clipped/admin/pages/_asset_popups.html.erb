@@ -21,6 +21,7 @@
       <%= label_tag "upload_asset_name", t("clipped_extension.alt_text_or_title").html_safe %>
       <%= text_field_tag "asset[title]", nil, id: "upload_asset_name", class: "textbox", maxlength: 255 %>
     </p>
+    <%= upload_fields(@page) %>
     <p class="upload_error" role="alert"></p>
     <div class="buttons">
       <button type="button" data-asset-popup="attach_asset"><%= t("clipped_extension.attach_existing") %></button>

@@ -3,6 +3,14 @@ module RadiantClipped
     # A small picture of an asset, or its kind's icon.
     def asset_thumbnail(asset) = image_tag(asset.thumbnail("thumbnail"), alt: "", loading: "lazy")
 
+    # For an extension to add to: a note below an asset's title in the
+    # lists; what goes with an asset on the page form, saved with the page;
+    # a filter above the lists; and fields in the page form's upload popup.
+    def asset_note(_asset) = nil
+    def attachment_fields(_attachment) = nil
+    def asset_filter = nil
+    def upload_fields(_page) = nil
+
     # The Insert button: the Radius tag for a text box, and the HTML for
     # CKEditor, which can't show the tag's picture. The HTML is escaped
     # again in the attribute (to_str), so a title in it stays text.

@@ -69,6 +69,9 @@ module RadiantClipped
       nil
     end
 
+    # Whether anyone can open the file. An extension can limit it.
+    def public_file? = true
+
     def asset_type = AssetType.for(asset_file_name, asset_content_type)
     def styles = asset_type.styles
     def basename = asset_file_name && File.basename(asset_file_name, ".*")

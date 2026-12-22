@@ -9,6 +9,7 @@
           <% if picking %><%= asset_thumbnail(asset) %><% else %><%= link_to asset_thumbnail(asset), edit_admin_asset_path(asset), "aria-label": asset.title %><% end %>
         </span>
         <span class="title" title="<%= asset.title %>"><%= asset.title %></span>
+        <%= asset_note(asset) %>
         <span class="actions">
           <% if picking %>
             <%= asset_insert_button(asset) %>

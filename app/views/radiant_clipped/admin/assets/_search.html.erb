@@ -5,6 +5,7 @@
       <% next if type.name == :other %>
       <label><%= check_box_tag "filter[]", type.name, @types.to_a.include?(type.name.to_s), id: nil %><span><%= t("asset_types.#{type.plural}") %></span></label>
     <% end %>
+    <%= asset_filter %>
   </span>
   <%= search_field_tag :search, params[:search], id: nil, class: "search", placeholder: t("clipped_extension.search"), "aria-label": t("clipped_extension.search_assets") %>
 <% end %>

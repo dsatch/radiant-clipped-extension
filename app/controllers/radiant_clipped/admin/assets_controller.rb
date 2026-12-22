@@ -56,8 +56,11 @@ module RadiantClipped
 
       def details = params.require(:asset).permit(:title, :caption).to_h.symbolize_keys
 
+      # The assets this user is shown, for an extension to narrow.
+      def listed = Asset.all
+
       def load_models
-        assets = Asset.newest_first.with_attached_file
+        assets = listed.newest_first.with_attached_file
         assets = assets.matching(params[:search]) if params[:search].present?
         @types = Array(params[:filter]).map(&:to_s) & AssetType.known_types.map(&:to_s)
         assets = assets.of_types(@types) if @types.any?
