@@ -11,6 +11,10 @@ module RadiantClipped
     def asset_filter = nil
     def upload_fields(_page) = nil
 
+    # Whether Insert puts a Radius tag in a text box. When not, it's the HTML
+    # there too. For an extension to say who can use tags.
+    def insert_asset_tags? = true
+
     # The Insert button: the Radius tag for a text box, and the HTML for
     # CKEditor, which can't show the tag's picture. The HTML is escaped
     # again in the attribute (to_str), so a title in it stays text.
@@ -27,7 +31,7 @@ module RadiantClipped
         link_to(asset.title, asset.thumbnail)
       end
       button_tag t("clipped_extension.insert"), type: "button", class: "asset_action",
-                                                data: { asset_action: "insert", radius:, html: html.to_str }
+                                                data: { asset_action: "insert", radius: insert_asset_tags? ? radius : html.to_str, html: html.to_str }
     end
   end
 end
