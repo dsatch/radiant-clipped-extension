@@ -24,7 +24,6 @@ module RadiantClipped
       def create
         files = Array(params.dig(:asset, :files)).compact_blank
         saved, failed = (files.presence || [nil]).map { |upload| Asset.new(**details, upload:) }.partition(&:save)
-        clear_model_cache
         return render_for_page(saved, failed) if params[:for_attachment]
         return refuse(saved, failed) if failed.any?
 
