@@ -92,6 +92,8 @@ en:
     max_size:
       one: "Up to %{count} MB."
       other: "Up to %{count} MB each."
+    drop_anywhere: "To upload, you can also drop files anywhere on this page."
+    drop_here: "or drop files here"
     move_earlier: "Move earlier"
     move_later: "Move later"
     not_used: "It isn't attached to a page, or in a page's text."

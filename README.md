@@ -7,6 +7,7 @@ This is the `rails8` branch, for Radiant on Rails 8. The gem is `radiant_clipped
 ## What it does
 
 - **The Assets tab** lists, searches, filters, uploads, edits, replaces and removes files.
+- **Drop files** from your computer anywhere on the Assets tab, or on a page's assets. The upload form opens with them chosen, so you can add a title or a limit first.
 - **On the page form**, attach files to a page, put them in order, and insert one at the cursor. In CKEditor, inserting puts in the picture itself (or a link); in a text box, its Radius tag.
 - **Radius tags**: `r:assets:each`, `r:asset:image`, `r:asset:link`, `r:asset:url` and the rest are listed under Available Tags on the page form.
 - **Used on these pages** is listed when you edit or remove an asset: the pages it's attached to, and those with its tag or address in their text. It doesn't look in snippets, layouts or messages.

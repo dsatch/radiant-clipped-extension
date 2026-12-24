@@ -11,6 +11,15 @@ module RadiantClipped
     def asset_filter = nil
     def upload_fields(_page) = nil
 
+    # The new asset form on another screen, with the fields that extensions
+    # add to it there: Radiant's regions are each screen's own.
+    def with_new_asset_regions
+      own, @region_set = @region_set, admin.asset.new
+      yield
+    ensure
+      @region_set = own
+    end
+
     # Whether Insert puts a Radius tag in a text box. When not, it's the HTML
     # there too. For an extension to say who can use tags.
     def insert_asset_tags? = true

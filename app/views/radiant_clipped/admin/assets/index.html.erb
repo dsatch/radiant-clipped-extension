@@ -1,11 +1,14 @@
 <% include_stylesheet "radiant_clipped/admin" %>
 <% @page_title = t("clipped_extension.assets") + " - " + default_page_title %>
-<div data-controller="asset-list">
+<div data-controller="asset-list popup file-drop" data-file-drop-input-value="asset_files" data-file-drop-anywhere-value="true"
+     data-action="file-drop:dropped->popup#close file-drop:dropped->popup#open keydown.esc@window->popup#close">
   <%= render_region :top %>
   <%= render "radiant_clipped/admin/assets/search" %>
   <div class="assets" id="assets_table" data-asset-list-target="list">
     <%= render "radiant_clipped/admin/assets/list", assets: @assets, picking: false %>
   </div>
+  <p class="drop_note"><%= t("clipped_extension.drop_anywhere") %></p>
+  <%= render "radiant_clipped/admin/assets/upload_popup" %>
 </div>
 <%= render_region :bottom %>
 <div id="actions">

@@ -93,6 +93,33 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/admin/assets/#{RadiantClipped::Asset.maximum(:id)}/edit"
   end
 
+  # Dropping needs a browser: this is what its script counts on.
+  test "files can be dropped on the Assets tab and a page's assets" do
+    sign_in @editor
+    get "/admin/assets"
+    assert_select "[data-controller~=file-drop][data-controller~=popup][data-file-drop-anywhere-value=true][data-file-drop-input-value=asset_files]" do
+      assert_select "#upload_asset[data-popup-target=dialog][style='display: none'] form[action='/admin/assets'][enctype='multipart/form-data']" do
+        assert_select "input#asset_files[type=file][multiple][name='asset[files][]']", 1
+        assert_select "input[name='asset[title]']", 1
+        assert_select "button[type=submit]", "Upload"
+      end
+    end
+    get "/admin/assets", headers: AJAX
+    assert_select "#upload_asset", 0
+    fields = Radiant::AdminUI.instance.asset.new[:extended_metadata]
+    begin
+      fields << "limits"
+      get "/admin/assets"
+      assert_select "#upload_asset form", /limits/, "fields extensions add to the new asset form"
+    ensure
+      fields.delete("limits")
+    end
+    get "/admin/pages/#{@home.id}/edit"
+    assert_select "#attachment_list[data-controller~=file-drop][data-file-drop-input-value=upload_asset_files]:not([data-file-drop-anywhere-value])"
+    assert_select "#upload_asset input#upload_asset_files[type=file][multiple]", 1
+    assert_select "script[type=importmap]", /file_drop_controller/
+  end
+
   test "an upload that can't be kept says why" do
     settings("assets.max_asset_size" => "1")
     sign_in @editor

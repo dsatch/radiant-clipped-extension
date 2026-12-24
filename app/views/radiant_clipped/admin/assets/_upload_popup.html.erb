@@ -1,0 +1,14 @@
+<%# The new asset form, opened with files dropped on the Assets tab. Other
+    extensions' fields in it may read @asset, as on the new asset page. %>
+<% @asset ||= RadiantClipped::Asset.new %>
+<div id="upload_asset" class="popup asset_popup" style="display: none" data-popup-target="dialog" role="dialog" aria-labelledby="upload_asset_title">
+  <div class="popup_title" id="upload_asset_title"><%= t("clipped_extension.upload_asset") %></div>
+  <%= form_for @asset, as: :asset, url: admin_assets_path, html: { multipart: true, id: "new_asset" } do |f| %>
+    <%= render "radiant_clipped/admin/assets/choose_files" %>
+    <%= with_new_asset_regions { render "radiant_clipped/admin/assets/form", f: } %>
+    <div class="buttons">
+      <button type="button" data-action="popup#close"><%= t("cancel") %></button>
+      <button type="submit" class="default"><%= t("clipped_extension.upload") %></button>
+    </div>
+  <% end %>
+</div>

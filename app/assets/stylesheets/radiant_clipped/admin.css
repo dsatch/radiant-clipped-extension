@@ -28,6 +28,10 @@
 #attachment_list .message { margin-left: 8px; color: #666; }
 #attachment_list .message.important { color: #a03000; }
 
+.drop_note { color: #666; font-size: 12px; }
+.file_drop_ready { outline: 2px dashed #8aa5bd; outline-offset: 4px; }
+.file_drop_over { outline: 2px solid #2a6fc9; background-color: #dcebfa !important; }
+
 div.asset_popup { width: 640px; box-sizing: border-box; }
 div.asset_popup .viewport { height: 340px; padding: 10px; }
 div.asset_popup .pagination { clear: both; padding: 12px 0 0; font-size: 12px; }

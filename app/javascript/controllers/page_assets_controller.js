@@ -32,6 +32,12 @@ export default class extends Controller {
     this.show(event.currentTarget.dataset.popup)
   }
 
+  // Files dropped here are already in the upload form.
+  dropped() {
+    document.querySelector("#upload_asset .upload_error").textContent = ""
+    this.show("upload_asset")
+  }
+
   show(id) {
     this.close(false)
     const popup = document.getElementById(id)

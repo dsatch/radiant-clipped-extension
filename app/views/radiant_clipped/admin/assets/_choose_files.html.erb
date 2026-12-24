@@ -1,0 +1,5 @@
+<p>
+  <%= label_tag "asset_files", t("clipped_extension.choose_file") %>
+  <%= file_field_tag "asset[files][]", id: "asset_files", multiple: true, required: true %>
+  <span class="desc"><%= t("clipped_extension.max_size", count: RadiantClipped::Settings.max_megabytes) %></span>
+</p>
