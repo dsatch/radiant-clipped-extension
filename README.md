@@ -59,3 +59,11 @@ The `icon` (42x42), `thumbnail` (100x100) and `original` sizes are always there.
 ## Tests
 
     bundle exec rake
+
+## Acknowledgements
+
+Keith Bingman wrote the original, as paperclipped. William Ross, Benny Degezelle, John W. Long, Jim Gay, Gerrit Kaiser, John Muhl, Andrew vonderLuft and many others worked on it after that. Rails 8 version by Dean Satchell.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

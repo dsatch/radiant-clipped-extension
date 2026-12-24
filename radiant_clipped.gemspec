@@ -3,7 +3,7 @@ require_relative "lib/radiant_clipped/version"
 Gem::Specification.new do |spec|
   spec.name        = "radiant_clipped"
   spec.version     = RadiantClipped::VERSION
-  spec.authors     = [ "Keith Bingman", "John Long", "William Ross", "Dean Satchell" ]
+  spec.authors     = [ "Keith Bingman", "William Ross", "Benny Degezelle", "John W. Long", "Dean Satchell" ]
   spec.homepage    = "https://github.com/dsatch/radiant-clipped-extension"
   spec.summary     = "Asset management for Radiant CMS."
   spec.description = "Images and other files for Radiant pages, on Rails 8 with Active Storage."
