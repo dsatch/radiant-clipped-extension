@@ -20,6 +20,14 @@ module RadiantClipped
       @region_set = own
     end
 
+    # A page's attachments in order, with any that have been added, moved or
+    # detached on its form and aren't saved yet.
+    def page_form_attachments(page)
+      attachments = page.page_attachments.to_a.each_with_index.sort_by { |each, i| [each.position || Float::INFINITY, i] }.map(&:first)
+      ActiveRecord::Associations::Preloader.new(records: attachments, associations: { asset: { file_attachment: :blob } }).call
+      attachments.select(&:asset)
+    end
+
     # Whether Insert puts a Radius tag in a text box. When not, it's the HTML
     # there too. For an extension to say who can use tags.
     def insert_asset_tags? = true

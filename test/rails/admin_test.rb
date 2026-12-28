@@ -202,6 +202,19 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_select "#attach_asset .asset_search"
     assert_select "#upload_asset form[action='/admin/assets']"
     first, second = @home.page_attachments.to_a
+    # A page that can't be saved comes back as its form was left.
+    put "/admin/pages/#{@home.id}", params: { page: { title: "", page_attachments_attributes: {
+      one.uuid => { id: first.id, asset_id: one.id, position: "2", _destroy: "1" },
+      two.uuid => { id: second.id, asset_id: two.id, position: "1", _destroy: "" },
+      "new" => { asset_id: (three = asset(title: "Three")).id, position: "2" }
+    } } }
+    assert_response :unprocessable_entity
+    assert_equal [two, one, three].map { _1.id.to_s }.sort, css_select("#attachment_fields li").map { _1["data-attachment"] }.sort
+    assert_equal two.id.to_s, css_select("#attachment_fields li").first["data-attachment"]
+    assert_select "li[hidden][data-attachment='#{one.id}'] input[name$='[_destroy]'][value='1']"
+    assert_select "li.unsaved[data-attachment='#{three.id}']"
+    assert_equal [one, two], @home.reload.assets.to_a
+
     put "/admin/pages/#{@home.id}", params: { page: { title: "Home", page_attachments_attributes: {
       one.uuid => { id: first.id, asset_id: one.id, position: "1", _destroy: "1" },
       two.uuid => { id: second.id, asset_id: two.id, position: "2", _destroy: "" },

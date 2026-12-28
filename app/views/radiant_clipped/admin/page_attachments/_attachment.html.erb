@@ -1,11 +1,11 @@
 <%# An asset on the page form, attached or about to be. %>
 <% asset = attachment.asset %>
 <% field = "page[page_attachments_attributes][#{asset.uuid}]" %>
-<li class="asset<%= " unsaved" if attachment.new_record? %>" draggable="true" data-attachment="<%= asset.id %>">
+<li class="asset<%= " unsaved" if attachment.new_record? %>" draggable="true" data-attachment="<%= asset.id %>"<%= " hidden" if attachment.marked_for_destruction? %>>
   <%= hidden_field_tag "#{field}[asset_id]", asset.id, id: nil %>
   <% unless attachment.new_record? %>
     <%= hidden_field_tag "#{field}[id]", attachment.id, id: nil %>
-    <%= hidden_field_tag "#{field}[_destroy]", "", id: nil, data: { asset_field: "destroy" } %>
+    <%= hidden_field_tag "#{field}[_destroy]", ("1" if attachment.marked_for_destruction?), id: nil, data: { asset_field: "destroy" } %>
   <% end %>
   <%= hidden_field_tag "#{field}[position]", attachment.position, id: nil, data: { asset_field: "position" } %>
   <span class="thumbnail"><%= asset_thumbnail(asset) %></span>
