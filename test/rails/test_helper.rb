@@ -4,10 +4,12 @@ require "tmpdir"
 require "fileutils"
 ENV["RAILS_ENV"] = "test"
 database_dir = Dir.mktmpdir("radiant_clipped_test")
+TEST_FILES = "#{database_dir}/files".freeze
 # After the tests, not at_exit: that comes first when Minitest is already loaded.
 require "minitest"
 Minitest.after_run { FileUtils.remove_entry(database_dir) }
-ENV["DATABASE_URL"] = "sqlite3:#{database_dir}/test.sqlite3"
+# On MySQL instead, if TEST_DATABASE_URL names an empty database.
+ENV["DATABASE_URL"] = ENV["TEST_DATABASE_URL"] || "sqlite3:#{database_dir}/test.sqlite3"
 
 radiant = Gem.loaded_specs.fetch("radiant").full_gem_path
 require File.join(radiant, "config/environment")
@@ -39,7 +41,7 @@ module AssetFixtures
   Upload = Rack::Test::UploadedFile
 
   # Files made for the test, removed with the database.
-  FILES = "#{ENV["DATABASE_URL"].delete_prefix("sqlite3:").delete_suffix("/test.sqlite3")}/files".freeze
+  FILES = TEST_FILES
   FileUtils.mkdir_p(FILES)
 
   # A picture: red on the left half, blue on the right.

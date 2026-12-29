@@ -60,6 +60,8 @@ The `icon` (42x42), `thumbnail` (100x100) and `original` sizes are always there.
 
     bundle exec rake
 
+They use a temporary SQLite database. To run them on MySQL, make an empty database for each of `rake test` and `rake test:migration` and name it in `TEST_DATABASE_URL`, such as `trilogy://root@127.0.0.1/assets_test`.
+
 ## Acknowledgements
 
 Keith Bingman wrote the original, as paperclipped. William Ross, Benny Degezelle, John W. Long, Jim Gay, Gerrit Kaiser, John Muhl, Andrew vonderLuft and many others worked on it after that. Rails 8 version by Dean Satchell.

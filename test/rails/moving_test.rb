@@ -28,16 +28,4 @@ class MovingTest < ActiveSupport::TestCase
       assert_equal [[], 2, [gone]], RadiantClipped::FileImport.new(folder).run.to_a
     end
   end
-
-  test "the migration leaves an old site's tables and settings alone" do
-    photo = asset
-    page.page_attachments.create!(asset: photo)
-    RadiantClipped::ConfigRow.find_by(key: "assets.insertion_size").update!(value: "small")
-    RadiantClipped::ConfigRow.where(key: "assets.display_size").delete_all
-    path = RadiantClipped::Engine.root.join("db/migrate").children.first
-    require path
-    ActiveRecord::Migration.suppress_messages { CreateAssets.new.up }
-    assert_equal [1, 1], [RadiantClipped::Asset.count, RadiantClipped::PageAttachment.count]
-    assert_equal %w[small normal], %w[insertion_size display_size].map { RadiantClipped::ConfigRow.find_by(key: "assets.#{_1}").value }
-  end
 end
