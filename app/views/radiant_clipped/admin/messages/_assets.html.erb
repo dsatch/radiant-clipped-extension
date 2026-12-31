@@ -1,0 +1,7 @@
+<%# Assets for CKEditor on the message form. It isn't seen itself. %>
+<% include_stylesheet "radiant_clipped/admin" %>
+<div data-editor-files data-controller="page-assets" data-page-assets-absolute-value="true"
+     data-page-assets-failed-value="<%= t("clipped_extension.upload_failed") %>"></div>
+<% content_for :popups do %>
+  <%= render "radiant_clipped/admin/pages/asset_popups", attaching: false %>
+<% end %>

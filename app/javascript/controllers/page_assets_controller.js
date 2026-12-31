@@ -1,29 +1,41 @@
 // A page's assets on its edit form: choosing, uploading, inserting,
 // detaching and putting them in order. The popups are outside the form, at
 // the end of the page. Everything is saved with the page.
+//
+// It's also where CKEditor finds assets, on a page or a message (which has
+// no list of its own): the CKEditor extension's files_plugin.js says how.
+// The popups then put the asset in the editor's text, in detail.place.
+// Pictures dropped or pasted in the text are uploaded at once; other files
+// open the upload form, as who can open them may matter.
 import { Controller } from "@hotwired/stimulus"
 
 const POPUPS = ["attach_asset", "upload_asset"]
 
 export default class extends Controller {
   static targets = ["list", "message"]
-  static values = { changed: String, failed: String }
+  static values = { changed: String, failed: String, absolute: Boolean }
 
   connect() {
     this.clicked = this.clicked.bind(this)
     this.upload = this.upload.bind(this)
+    this.choose = this.choose.bind(this)
+    this.addFiles = this.addFiles.bind(this)
+    this.element.addEventListener("editor-files:choose", this.choose)
+    this.element.addEventListener("editor-files:add", this.addFiles)
     this.keydown = (event) => { if (event.key === "Escape") this.close() }
     this.popups = POPUPS.map((id) => document.getElementById(id)).filter(Boolean)
     for (const element of [this.element, ...this.popups]) element.addEventListener("click", this.clicked)
     document.getElementById("upload_asset_form")?.addEventListener("submit", this.upload)
     document.addEventListener("keydown", this.keydown)
-    this.watchDragging()
+    if (this.hasListTarget) this.watchDragging()
   }
 
   disconnect() {
     for (const popup of this.popups) popup.removeEventListener("click", this.clicked)
     document.getElementById("upload_asset_form")?.removeEventListener("submit", this.upload)
     document.removeEventListener("keydown", this.keydown)
+    this.element.removeEventListener("editor-files:choose", this.choose)
+    this.element.removeEventListener("editor-files:add", this.addFiles)
     this.close()
   }
 
@@ -38,8 +50,47 @@ export default class extends Controller {
     this.show("upload_asset")
   }
 
-  show(id) {
+  choose(event) {
+    event.preventDefault()
+    this.show("attach_asset", event.detail.place)
+  }
+
+  async addFiles(event) {
+    event.preventDefault()
+    const { files, place } = event.detail
+    const picture = (file) => file.type.startsWith("image/") && file.type !== "image/svg+xml"
+    if (!files.every(picture)) {
+      const chosen = new DataTransfer()
+      for (const file of files) chosen.items.add(file)
+      document.getElementById("upload_asset_files").files = chosen.files
+      document.querySelector("#upload_asset .upload_error").textContent = ""
+      return this.show("upload_asset", place)
+    }
+    const failures = []
+    for (const file of files) {
+      const { html, errors } = await this.send(this.pictureForm(file))
+      if (html) this.insertAll(html, place)
+      if (errors) failures.push(errors)
+    }
+    failures.length ? place.fail(failures.join(" ")) : place.end()
+  }
+
+  // A picture on its own, with nothing filled in.
+  pictureForm(file) {
+    const form = document.getElementById("upload_asset_form")
+    const data = new FormData()
+    for (const name of ["authenticity_token", "for_attachment"]) {
+      const field = form.elements[name]
+      if (field) data.set(name, field.value)
+    }
+    data.set("asset[files][]", file)
+    return data
+  }
+
+  show(id, place = this.place) {
+    this.place = null // kept when one popup opens the other
     this.close(false)
+    this.place = place
     const popup = document.getElementById(id)
     this.overlay = document.createElement("div")
     this.overlay.className = "popup-overlay"
@@ -57,8 +108,11 @@ export default class extends Controller {
     if (!this.overlay) return
     this.overlay.remove()
     this.overlay = null
+    const { place } = this
+    this.place = null
     for (const popup of this.popups) popup.style.display = "none"
-    if (refocus) this.opener?.focus()
+    if (place) place.end()
+    else if (refocus) this.opener?.focus()
   }
 
   clicked(event) {
@@ -85,24 +139,27 @@ export default class extends Controller {
     const error = form.querySelector(".upload_error")
     error.textContent = ""
     button.disabled = true
-    try {
-      const response = await fetch(form.action, {
-        method: "POST", body: new FormData(form), headers: { "X-Requested-With": "XMLHttpRequest", Accept: "text/html" }
-      })
-      const text = await response.text()
-      if (!response.ok) {
-        error.textContent = response.status === 422 ? text : this.failedValue
-        return
-      }
-      this.add(text)
+    const { place } = this
+    const { html, errors } = await this.send(new FormData(form))
+    button.disabled = false
+    if (html) {
+      place ? this.insertAll(html, place) : this.add(html)
       form.reset()
-      const failures = response.headers.get("X-Asset-Errors")
-      if (failures) error.textContent = decodeURIComponent(failures)
-      else this.close()
+    }
+    if (errors) error.textContent = errors
+    else this.close()
+  }
+
+  // The new assets as the page's list has them, and what went wrong.
+  async send(body) {
+    try {
+      const { action } = document.getElementById("upload_asset_form")
+      const response = await fetch(action, { method: "POST", body, headers: { "X-Requested-With": "XMLHttpRequest", Accept: "text/html" } })
+      const text = await response.text()
+      if (!response.ok) return { errors: response.status === 422 ? text : this.failedValue }
+      return { html: text, errors: decodeURIComponent(response.headers.get("X-Asset-Errors") || "") }
     } catch {
-      error.textContent = this.failedValue
-    } finally {
-      button.disabled = false
+      return { errors: this.failedValue }
     }
   }
 
@@ -152,7 +209,10 @@ export default class extends Controller {
     let dragged
     this.listTarget.addEventListener("dragstart", (event) => {
       dragged = event.target.closest("li.asset")
-      event.dataTransfer.effectAllowed = "move"
+      event.dataTransfer.effectAllowed = "copyMove"
+      // For CKEditor, to put it where it's dropped in the text.
+      const { html } = dragged?.querySelector("[data-asset-action=insert]").dataset || {}
+      if (html) event.dataTransfer.setData("application/x-radiant-ckeditor", this.addressed(html))
     })
     this.listTarget.addEventListener("dragover", (event) => {
       if (!dragged) return
@@ -175,7 +235,9 @@ export default class extends Controller {
     const editor = part?.querySelector(".ck-editor__editable")?.ckeditorInstance
     const textarea = part?.querySelector("textarea")
     const { radius, html } = button.dataset
-    if (editor) {
+    if (this.place) {
+      this.place.insert(this.addressed(html))
+    } else if (editor) {
       editor.model.change(() => editor.model.insertContent(editor.data.toModel(editor.data.processor.toView(html))))
       editor.editing.view.focus()
     } else if (textarea) {
@@ -183,6 +245,18 @@ export default class extends Controller {
       textarea.focus()
     }
     this.close(false)
+  }
+
+  // Each of the assets in a list's HTML, put in the editor's text.
+  insertAll(html, place) {
+    const template = document.createElement("template")
+    template.innerHTML = html
+    for (const { dataset } of template.content.querySelectorAll("[data-asset-action=insert]")) place.insert(this.addressed(dataset.html))
+  }
+
+  // In a message the site's own address goes first, as it's read elsewhere.
+  addressed(html) {
+    return this.absoluteValue ? html.replace(/((?:src|href)=")(?=\/)/g, `$1${location.origin}`) : html
   }
 
   items(all = false) {

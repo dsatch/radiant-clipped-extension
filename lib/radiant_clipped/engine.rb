@@ -53,6 +53,8 @@ module RadiantClipped
       [:configuration, :show, :config, "#{VIEWS}/configuration/show", {}],
       [:configuration, :edit, :form, "#{VIEWS}/configuration/edit", {}]
     ].freeze
+    # The reader extension's messages, when it's installed: for CKEditor.
+    MESSAGE_REGIONS = [[:message, :edit, :main, "#{VIEWS}/messages/assets", {}]].freeze
 
     # Where the extension reaches into Radiant: ::Page gains its assets and
     # the asset tags, and the page form and settings page show them.
@@ -78,7 +80,12 @@ module RadiantClipped
 
     def self.add_admin_regions(admin = ::Radiant::AdminUI.instance)
       add_asset_regions(admin)
-      ADMIN_REGIONS.each do |set, view, region, partial, options|
+      wanted = ADMIN_REGIONS
+      if defined?(::RadiantReader::Regions)
+        ::RadiantReader::Regions.install(admin)
+        wanted += MESSAGE_REGIONS
+      end
+      wanted.each do |set, view, region, partial, options|
         regions = admin.public_send(set).public_send(view)
         regions.add(region, partial, options) unless regions[region].include?(partial)
       end

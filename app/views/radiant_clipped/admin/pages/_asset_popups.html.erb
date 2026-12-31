@@ -1,4 +1,7 @@
-<div id="attach_asset" class="popup asset_popup" style="display: none" data-controller="asset-list" data-asset-list-picking-value="true"
+<%# Choosing and uploading assets, from a page's assets or CKEditor. A message
+    has the same, but no list of its own to attach them to (messages/_assets). %>
+<% attaching = local_assigns.fetch(:attaching, true) %>
+<div id="attach_asset" class="popup asset_popup<%= " not_attaching" unless attaching %>" style="display: none" data-controller="asset-list" data-asset-list-picking-value="true"
      role="dialog" aria-labelledby="attach_asset_title">
   <div class="popup_title" id="attach_asset_title"><%= t("clipped_extension.find_assets") %></div>
   <%= render "radiant_clipped/admin/assets/search" %>
@@ -21,10 +24,10 @@
       <%= label_tag "upload_asset_name", t("clipped_extension.alt_text_or_title").html_safe %>
       <%= text_field_tag "asset[title]", nil, id: "upload_asset_name", class: "textbox", maxlength: 255 %>
     </p>
-    <%= upload_fields(@page) %>
+    <%= upload_fields(@page || ::Page.new) %>
     <p class="upload_error" role="alert"></p>
     <div class="buttons">
-      <button type="button" data-asset-popup="attach_asset"><%= t("clipped_extension.attach_existing") %></button>
+      <button type="button" data-asset-popup="attach_asset"><%= t(attaching ? "clipped_extension.attach_existing" : "clipped_extension.find_assets") %></button>
       <button type="button" data-asset-popup="close"><%= t("cancel") %></button>
       <button type="submit" class="default"><%= t("clipped_extension.upload") %></button>
     </div>

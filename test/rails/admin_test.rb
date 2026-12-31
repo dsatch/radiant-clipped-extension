@@ -265,6 +265,50 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_match "big.txt: is too big", response.body
   end
 
+  test "CKEditor finds assets on the page form" do
+    sign_in @editor
+    get "/admin/pages/#{@home.id}/edit"
+    assert_select "[data-editor-files][data-controller~=page-assets]:not([data-page-assets-absolute-value])", 1
+    assert_select "#attach_asset:not(.not_attaching)", 1
+    # What a picture dropped in the text sends: no title, nothing else.
+    post "/admin/assets", params: { for_attachment: 1, asset: { files: [upload(picture("dropped.jpg"))] } }, headers: AJAX
+    assert_response :success
+    assert_match(/\A<img src="[^"]+" alt="dropped"/, css_select("[data-asset-action=insert]").first["data-html"])
+    assert_empty @home.reload.assets
+  end
+
+  # The reader extension isn't loaded in these tests, so a stand-in is.
+  test "CKEditor finds assets on the message form, when the reader extension is there" do
+    message = RadiantClipped::Engine::MESSAGE_REGIONS.first
+    admin = Radiant::AdminUI.new
+    RadiantClipped::Engine.add_admin_regions(admin)
+    refute admin.respond_to?(:message) && admin.message, "without the reader extension"
+    regions = Module.new do
+      def self.install(admin)
+        admin.define_singleton_method(:message) { @message ||= OpenStruct.new(edit: Radiant::AdminUI::RegionSet.new) }
+      end
+    end
+    Object.const_set(:RadiantReader, Module.new).const_set(:Regions, regions)
+    begin
+      2.times { RadiantClipped::Engine.add_admin_regions(admin) }
+      assert_equal [message[3]], admin.message.edit[:main]
+    ensure
+      Object.send(:remove_const, :RadiantReader)
+    end
+  end
+
+  test "the message form's popups have no attaching, and give the site's address" do
+    main = Radiant::AdminUI.instance.page.edit[:form]
+    main << "radiant_clipped/admin/messages/assets"
+    sign_in @editor
+    get "/admin/pages/#{@home.id}/edit"
+    assert_select "#content [data-editor-files][data-page-assets-absolute-value=true]", 1
+    assert_select "#content #attach_asset", 0, "outside the form"
+    assert_select "#attach_asset.not_attaching", 1
+  ensure
+    main&.delete("radiant_clipped/admin/messages/assets")
+  end
+
   test "the settings are on the settings page, with their defaults" do
     sign_in @admin
     get "/admin/configuration"

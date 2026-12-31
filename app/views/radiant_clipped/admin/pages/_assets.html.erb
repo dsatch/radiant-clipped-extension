@@ -1,7 +1,7 @@
 <%# The page's assets, below its parts. They're saved with the page. A page that couldn't be saved comes back with what was done to them. %>
 <% attachments = page_form_attachments(@page) %>
 <% include_stylesheet "radiant_clipped/admin" %>
-<div class="assets" id="attachment_list" data-controller="page-assets file-drop"
+<div class="assets" id="attachment_list" data-editor-files data-controller="page-assets file-drop"
      data-file-drop-input-value="upload_asset_files" data-action="file-drop:dropped->page-assets#dropped"
      data-page-assets-changed-value="<%= t("clipped_extension.save_to_commit") %>"
      data-page-assets-failed-value="<%= t("clipped_extension.upload_failed") %>">

@@ -32,6 +32,9 @@
 .file_drop_ready { outline: 2px dashed #8aa5bd; outline-offset: 4px; }
 .file_drop_over { outline: 2px solid #2a6fc9; background-color: #dcebfa !important; }
 
+/* A message has no list to attach an asset to. */
+.asset_popup.not_attaching [data-asset-action=attach] { display: none; }
+
 div.asset_popup { width: 640px; box-sizing: border-box; }
 div.asset_popup .viewport { height: 340px; padding: 10px; }
 div.asset_popup .pagination { clear: both; padding: 12px 0 0; font-size: 12px; }
