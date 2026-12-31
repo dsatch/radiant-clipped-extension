@@ -66,13 +66,14 @@ export default class extends Controller {
       document.querySelector("#upload_asset .upload_error").textContent = ""
       return this.show("upload_asset", place)
     }
-    const failures = []
+    const failures = [], notes = []
     for (const file of files) {
-      const { html, errors } = await this.send(this.pictureForm(file))
+      const { html, errors, note } = await this.send(this.pictureForm(file))
       if (html) this.insertAll(html, place)
+      if (note) notes.push(note)
       if (errors) failures.push(errors)
     }
-    failures.length ? place.fail(failures.join(" ")) : place.end()
+    failures.length ? place.fail([...failures, ...notes].join(" ")) : place.end(notes.join(" "))
   }
 
   // A picture on its own, with nothing filled in.
@@ -104,14 +105,15 @@ export default class extends Controller {
     }
   }
 
-  close(refocus = true) {
+  // The note is for whoever uploaded, such as that a picture was made smaller.
+  close(refocus = true, note = "") {
     if (!this.overlay) return
     this.overlay.remove()
     this.overlay = null
     const { place } = this
     this.place = null
     for (const popup of this.popups) popup.style.display = "none"
-    if (place) place.end()
+    if (place) place.end(note)
     else if (refocus) this.opener?.focus()
   }
 
@@ -140,24 +142,26 @@ export default class extends Controller {
     error.textContent = ""
     button.disabled = true
     const { place } = this
-    const { html, errors } = await this.send(new FormData(form))
+    const { html, errors, note } = await this.send(new FormData(form))
     button.disabled = false
     if (html) {
       place ? this.insertAll(html, place) : this.add(html)
       form.reset()
     }
-    if (errors) error.textContent = errors
-    else this.close()
+    if (errors) return void (error.textContent = [errors, note].filter(Boolean).join(" "))
+    if (note && !place) this.messageTarget.textContent += ` ${note}`
+    this.close(true, note)
   }
 
-  // The new assets as the page's list has them, and what went wrong.
+  // The new assets as the page's list has them, what went wrong, and a note.
   async send(body) {
     try {
       const { action } = document.getElementById("upload_asset_form")
       const response = await fetch(action, { method: "POST", body, headers: { "X-Requested-With": "XMLHttpRequest", Accept: "text/html" } })
       const text = await response.text()
       if (!response.ok) return { errors: response.status === 422 ? text : this.failedValue }
-      return { html: text, errors: decodeURIComponent(response.headers.get("X-Asset-Errors") || "") }
+      const said = (name) => decodeURIComponent(response.headers.get(name) || "")
+      return { html: text, errors: said("X-Asset-Errors"), note: said("X-Asset-Notes") }
     } catch {
       return { errors: this.failedValue }
     }

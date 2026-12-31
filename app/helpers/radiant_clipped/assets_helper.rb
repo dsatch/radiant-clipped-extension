@@ -3,6 +3,12 @@ module RadiantClipped
     # A small picture of an asset, or its kind's icon.
     def asset_thumbnail(asset) = image_tag(asset.thumbnail("thumbnail"), alt: "", loading: "lazy")
 
+    # How big a file can be, and what happens to larger pictures.
+    def upload_limit
+      [t("clipped_extension.max_size", count: Settings.max_megabytes),
+       (t("clipped_extension.larger_pictures") if Settings.on?("assets.shrink_large_pictures?"))].compact.join(" ")
+    end
+
     # For an extension to add to: a note below an asset's title in the
     # lists; what goes with an asset on the page form, saved with the page;
     # a filter above the lists; and fields in the page form's upload popup.

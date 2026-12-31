@@ -246,6 +246,32 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_equal [photo], @home.reload.assets.to_a
   end
 
+  test "whoever uploads a picture that's made smaller is told" do
+    settings("assets.max_asset_size" => "1")
+    noise = Vips::Image.gaussnoise(1600, 1200, mean: 128, sigma: 60).cast(:uchar)
+    noise.write_to_file("#{AssetFixtures::FILES}/noise.jpg", Q: 95)
+    noise = -> { upload("#{AssetFixtures::FILES}/noise.jpg") }
+    sign_in @editor
+    get "/admin/assets/new"
+    assert_select ".desc", /Up to 1 MB\. Larger pictures are made smaller\./
+    said = /Made smaller to fit the limit: noise\.jpg \([\d.]+ MB to [\d.]+ KB\)\./
+    post "/admin/assets", params: { asset: { files: [noise.call, upload(picture("ok.jpg"))] } }
+    assert_match said, flash[:notice]
+    post "/admin/assets", params: { asset: { files: [noise.call, upload(text_file("big.txt", "x" * 1_100_000))] } }
+    assert_select "#notice", said
+    post "/admin/assets", params: { for_attachment: 1, asset: { files: [noise.call] } }, headers: AJAX
+    assert_response :success
+    assert_match said, CGI.unescape(response.headers["X-Asset-Notes"])
+    photo = asset(picture("small.jpg"))
+    put "/admin/assets/#{photo.id}", params: { asset: { upload: noise.call } }
+    assert_match said, flash[:notice]
+    put "/admin/assets/#{photo.id}", params: { asset: { title: "Same" } }
+    assert_no_match said, flash[:notice].to_s
+    settings("assets.shrink_large_pictures?" => "false")
+    get "/admin/assets/new"
+    assert_select ".desc", "Up to 1 MB."
+  end
+
   test "choosing and uploading from the page form gives the list's items" do
     photo = asset(title: "Kauri")
     sign_in @editor

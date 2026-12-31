@@ -22,6 +22,7 @@ en:
             upload:
               blank: 'You must choose a file to upload!'
               asset_too_big: "is too big: files can be up to %{count} MB."
+              picture_too_big: "is too big: pictures can be up to %{count} MB."
 
   clipped_extension:
     actions: Actions
@@ -92,6 +93,9 @@ en:
     max_size:
       one: "Up to %{count} MB."
       other: "Up to %{count} MB each."
+    larger_pictures: "Larger pictures are made smaller."
+    made_smaller: "Made smaller to fit the limit: %{files}."
+    smaller_file: "%{file} (%{from} to %{to})"
     drop_anywhere: "To upload, you can also drop files anywhere on this page."
     drop_here: "or drop files here"
     move_earlier: "Move earlier"
@@ -112,6 +116,7 @@ en:
       display_size: 'Display Size'
       insertion_size: 'Insertion Size'
       max_asset_size: 'Max Asset Size'
+      shrink_large_pictures?: "Make pictures smaller when they're over the limit"
       path: 'Path'
       s3:
         bucket: 'Bucket'

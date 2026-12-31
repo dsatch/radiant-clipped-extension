@@ -33,15 +33,18 @@ It copies the originals, leaves the old files alone, lists any that are missing,
 
 ## Settings
 
-The first six are on Radiant's settings page.
+The first seven are on Radiant's settings page.
 
 | Setting | Default | |
 | --- | --- | --- |
 | `assets.max_asset_size` | 5 | largest upload, in MB |
+| `assets.shrink_large_pictures?` | true | makes a larger picture fit the limit, see below |
 | `assets.display_size` | normal | size shown when editing an asset |
 | `assets.insertion_size` | normal | size inserted in a page |
 | `assets.create_image_thumbnails?` | true | also `video` and `pdf` |
 | `assets.thumbnails.image` | `normal:size=640x640>\|small:size=320x320>` | sizes, also for `video` and `pdf` |
+
+A JPEG, PNG or WebP picture over the limit is made smaller instead of being refused: at most 3,000 pixels on its longest side, and less if it's still too big. The uploader is told, and the original isn't kept. Pictures over 50 MB and moving ones are refused. The web server's own limit has to allow what people send, such as nginx's `client_max_body_size 100m;`: one form can send several files.
 
 The `icon` (42x42), `thumbnail` (100x100) and `original` sizes are always there. The old `paperclip.*` settings aren't used: `config/storage.yml` replaces them.
 

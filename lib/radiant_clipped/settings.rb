@@ -5,6 +5,7 @@ module RadiantClipped
   module Settings
     DEFINITIONS = {
       "assets.max_asset_size" => { default: "5", type: :integer, units: "MB" },
+      "assets.shrink_large_pictures?" => { default: "true" },
       "assets.display_size" => { default: "normal", allow_blank: true },
       "assets.insertion_size" => { default: "normal", allow_blank: true },
       "assets.create_image_thumbnails?" => { default: "true" },

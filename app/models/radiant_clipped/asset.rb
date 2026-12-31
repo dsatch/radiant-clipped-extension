@@ -12,7 +12,8 @@ module RadiantClipped
     belongs_to :created_by, class_name: "::User", optional: true
     belongs_to :updated_by, class_name: "::User", optional: true
 
-    attr_reader :upload
+    # The file being uploaded, and its size if it was made smaller to fit.
+    attr_reader :upload, :shrunk_from
 
     validates :title, length: { maximum: 255 }
     validates :caption, length: { maximum: 255 }
@@ -53,9 +54,11 @@ module RadiantClipped
       self.asset_file_size = File.size(path)
       self.original_extension = File.extname(asset_file_name)
       self.original_width, self.original_height = image? ? self.class.dimensions(path) : nil
-      return if asset_file_size > max_bytes
+      @shrunk_from = nil
+      contents = asset_file_size > max_bytes ? shrink(path) : File.open(path, "rb")
+      return unless contents
 
-      self.file = { io: File.open(path, "rb"), filename: asset_file_name, content_type: asset_content_type,
+      self.file = { io: contents, filename: asset_file_name, content_type: asset_content_type,
                     identify: false, metadata: { identified: true, analyzed: true } }
     end
 
@@ -175,11 +178,28 @@ module RadiantClipped
 
     def max_bytes = Settings.max_megabytes.megabytes
 
+    # A picture that's too big, made smaller: nil if it can't be.
+    def shrink(path)
+      return unless SmallerPicture.wanted?(asset_content_type)
+
+      smaller = SmallerPicture.make(path, asset_content_type, max_bytes) or return
+      @shrunk_from = asset_file_size
+      self.asset_file_size = smaller.data.bytesize
+      self.original_width, self.original_height = smaller.width, smaller.height
+      StringIO.new(smaller.data)
+    end
+
     def check_upload
       if upload.nil?
         errors.add(:upload, :blank) if new_record?
       elsif asset_file_size > max_bytes
-        errors.add(:upload, :asset_too_big, count: Settings.max_megabytes)
+        # A picture has its own, higher limit when it would be made smaller.
+        most = SmallerPicture::MAX_MEGABYTES
+        if SmallerPicture.wanted?(asset_content_type) && asset_file_size > most.megabytes && most > Settings.max_megabytes
+          errors.add(:upload, :picture_too_big, count: most)
+        else
+          errors.add(:upload, :asset_too_big, count: Settings.max_megabytes)
+        end
       end
     end
 

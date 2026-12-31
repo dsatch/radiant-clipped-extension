@@ -18,7 +18,7 @@
     <p>
       <%= label_tag "upload_asset_files", t("clipped_extension.choose_file") %>
       <%= file_field_tag "asset[files][]", id: "upload_asset_files", multiple: true, required: true %>
-      <span class="desc"><%= t("clipped_extension.max_size", count: RadiantClipped::Settings.max_megabytes) %></span>
+      <span class="desc"><%= upload_limit %></span>
     </p>
     <p>
       <%= label_tag "upload_asset_name", t("clipped_extension.alt_text_or_title").html_safe %>

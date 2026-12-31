@@ -44,6 +44,61 @@ class AssetTest < ActiveSupport::TestCase
     assert asset(text_file("just.txt", "x" * 1_048_576))
   end
 
+  # Speckled, so that it's a big file for its size.
+  def big_picture(name, width: 1600, height: 1200, turned: false)
+    path = "#{AssetFixtures::FILES}/#{name}"
+    image = Vips::Image.gaussnoise(width, height, mean: 128, sigma: 60).cast(:uchar)
+    image = image.bandjoin([image, image]).copy(interpretation: :srgb)
+    image = image.mutate { _1.set_type!(GObject::GINT_TYPE, "orientation", 6) } if turned
+    image.write_to_file(path, **(name.end_with?("png") ? {} : { Q: 95 }))
+    path
+  end
+
+  test "a picture over the limit is made smaller" do
+    settings("assets.max_asset_size" => "1")
+    %w[big.jpg big.png big.webp].each do |name|
+      path = big_picture(name)
+      assert_operator File.size(path), :>, 1.megabyte
+      photo = asset(path)
+      assert_equal File.size(path), photo.shrunk_from
+      assert_operator photo.asset_file_size, :<=, 1.megabyte
+      assert_operator photo.asset_file_size, :>, 200.kilobytes, "no smaller than it needs to be"
+      assert_equal [photo.asset_file_size, name, photo.asset_content_type], [photo.file.blob.byte_size, photo.asset_file_name, photo.file.blob.content_type]
+      assert_equal photo.dimensions, opened(photo.file.blob).first(2)
+      assert_in_delta 4 / 3.0, photo.aspect, 0.01
+      assert_equal photo.asset_content_type, Marcel::MimeType.for(StringIO.new(photo.file.download))
+    end
+    turned = asset(big_picture("side_on.jpg", turned: true))
+    assert_equal "vertical", turned.orientation
+    assert_equal turned.dimensions, opened(turned.file.blob).first(2)
+    assert_equal turned.dimensions, Vips::Image.new_from_buffer(turned.file.download, "").autorot.size, "not turned again when shown"
+  end
+
+  test "a big picture is at most 3,000 pixels, and one within the limit is kept as it is" do
+    settings("assets.max_asset_size" => "4")
+    path = big_picture("wide.jpg", width: 4200, height: 2100)
+    assert_operator File.size(path), :>, 4.megabytes
+    assert_operator asset(path).width, :<=, 3000
+    settings("assets.max_asset_size" => "40")
+    photo = asset(path)
+    assert_nil photo.shrunk_from
+    assert_equal File.binread(path), photo.file.download
+  end
+
+  test "what can't be made smaller is refused" do
+    settings("assets.max_asset_size" => "1")
+    refused = ->(path) { RadiantClipped::Asset.new(upload: upload(path)).tap { |each| refute each.save, path }.errors[:upload].first }
+    frames = Vips::Image.gaussnoise(900, 1800, mean: 128, sigma: 60).cast(:uchar)
+    frames.mutate { _1.set_type!(GObject::GINT_TYPE, "page-height", 900) }.write_to_file("#{AssetFixtures::FILES}/moving.webp", lossless: true)
+    assert_match "up to 1 MB", refused.call("#{AssetFixtures::FILES}/moving.webp")
+    assert_match "up to 1 MB", refused.call(text_file("broken.jpg", "\xFF\xD8\xFF\xE0".b + ("x" * 1_100_000)))
+    huge = text_file("huge.jpg", "\xFF\xD8\xFF\xE0".b)
+    File.truncate(huge, 51.megabytes)
+    assert_match "pictures can be up to 50 MB", refused.call(huge)
+    settings("assets.shrink_large_pictures?" => "false")
+    assert_match "up to 1 MB", refused.call(big_picture("off.jpg"))
+  end
+
   test "thumbnails come out at the size the page is told" do
     photo = asset
     { "normal" => [640, 320], "small" => [320, 160], "icon" => [42, 42], "thumbnail" => [100, 100], "native" => [1200, 600] }.each do |style, size|
