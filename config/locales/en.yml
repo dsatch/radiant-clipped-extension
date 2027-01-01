@@ -148,3 +148,29 @@ en:
           label: "Order"
           options: { page: "As set on the page", title: "By title, A to Z", newest: "Newest first" }
           said: { page: "", title: ", by title", newest: ", newest first" }
+  site_tags:
+    assets_each:
+      name: "Each of its files"
+      said: "%{extensions} attached to it%{limit}"
+      place: "a file"
+      fields:
+        extensions:
+          label: "Which files"
+          blank: "file"
+          options: { pdf: "PDFs only", "jpg|jpeg|png|gif|webp": "Pictures only" }
+          said: { pdf: "PDF", "jpg|jpeg|png|gif|webp": "picture" }
+        limit: { label: "How many, or blank for all", said: ", up to %{value}" }
+    assets_first: { name: "Its first file", said: "the first file attached to it" }
+    assets_last: { name: "Its last file", said: "the last file attached to it" }
+    if_assets: { name: "It has files", said: "it has files attached", said_not: "it has no files attached" }
+    asset_link:
+      name: "A link to the file"
+      said: "a link to the file%{words}"
+      said_round: "a link to the file, round what's inside"
+      fields: { words: { label: "The link's words, or blank for its title", said: ", saying “%{value}”" } }
+    asset_image:
+      name: "The picture"
+      said: "the picture, %{size}"
+      fields: { size: { label: "Size", blank: "full size", options: { icon: "Very small", thumbnail: "Small" }, said: { icon: "very small", thumbnail: "small" } } }
+    asset_title: { name: "The file's title", said: "the file's title" }
+    asset_caption: { name: "The file's caption", said: "the file's caption" }

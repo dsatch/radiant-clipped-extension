@@ -17,6 +17,21 @@ module RadiantClipped
           order: { type: :menu, options: order }
         },
         code: "%{as}"
+      tags(editor) if editor.respond_to?(:tag)
+    end
+
+    # What its tags do, for the outline of tags inside tags. The words are under
+    # site_tags.
+    def self.tags(editor)
+      editor.tag "assets:each", job: :each, in: :page, to: :asset,
+        fields: { extensions: { type: :menu, options: %w[pdf jpg|jpeg|png|gif|webp] }, limit: { type: :number } }
+      editor.tag "assets:first", job: :go, in: :page, to: :asset
+      editor.tag "assets:last", job: :go, in: :page, to: :asset
+      editor.tag "if_assets", job: :if, in: :page, opposite: true
+      editor.tag "asset:link", job: :show, in: :asset, fields: { words: { type: :inside } }
+      editor.tag "asset:image", job: :show, in: :asset, fields: { size: { type: :menu, options: %w[icon thumbnail], start: "thumbnail" } }
+      editor.tag "asset:title", job: :show, in: :asset
+      editor.tag "asset:caption", job: :show, in: :asset
     end
   end
 end
