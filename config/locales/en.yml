@@ -125,3 +125,26 @@ en:
       skip_filetype_validation: 'Skip Filetype Validation'
       storage: 'Storage'
       url: 'Url'
+  # The page editor's form, in "Add from the site" (EditorForms).
+  site_forms:
+    page_files:
+      name: "This page's files or pictures"
+      about: "Those attached to the page, as links or small pictures"
+      said: "%{as}"
+      fields:
+        as:
+          label: "Show them as"
+          options:
+            list: "A list of links"
+            pictures: "Small pictures that open the large ones"
+          said:
+            list: "%{kind} attached to this page, as links%{order}"
+            pictures: "pictures attached to this page%{order}"
+        kind:
+          label: "Which files"
+          options: { all: "All of them", pdf: "PDFs only" }
+          said: { all: "files", pdf: "PDFs" }
+        order:
+          label: "Order"
+          options: { page: "As set on the page", title: "By title, A to Z", newest: "Newest first" }
+          said: { page: "", title: ", by title", newest: ", newest first" }

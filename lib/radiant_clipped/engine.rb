@@ -1,5 +1,6 @@
 require "active_support/core_ext/string/inflections"
 require "radiant/extension"
+require "radiant_clipped/editor_forms"
 
 module RadiantClipped
   # Clipped, Radiant's asset manager, as a Radiant extension (Rails engine):
@@ -63,6 +64,7 @@ module RadiantClipped
       ::Page.include(AssetTags) unless ::Page < AssetTags
       Settings.register
       Engine.add_admin_regions
+      EditorForms.add
     end
 
     # The regions of the asset pages, for other extensions to add to:
